@@ -1,0 +1,109 @@
+{
+  "name": "killamusic-desktop",
+  "productName": "KillaMusic",
+  "desktopName": "killamusic.desktop",
+  "version": "1.2.0",
+  "description": "Music search, streaming, local audio and playlists",
+  "author": "KillaMusic contributors",
+  "license": "GPL-3.0-only",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "smoke:ui": "node test/ui-smoke.cjs",
+    "smoke:music": "node test/music-smoke.cjs",
+    "smoke:audio": "node test/audio-smoke.cjs",
+    "build:win": "electron-builder --win nsis portable --x64 --publish never",
+    "build:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "build:setup": "electron-builder --win nsis --x64 --publish never",
+    "prepare:music": "node ../scripts/prepare-desktop-runtime.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "@playwright/test": "1.58.2"
+  },
+  "build": {
+    "appId": "com.killa.music.desktop",
+    "asar": true,
+    "directories": {
+      "output": "../releases",
+      "buildResources": "../assets/branding"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "src/**/*",
+      "package.json",
+      "music-service.cjs",
+      "music-features.cjs",
+      "integrations.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../assets/branding",
+        "to": "branding",
+        "filter": [
+          "*.png"
+        ]
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "../licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "../backend/build/install/backend",
+        "to": "music-backend",
+        "filter": [
+          "lib/**/*"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "music-runtime"
+      }
+    ],
+    "win": {
+      "icon": "../assets/branding/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false
+    },
+    "linux": {
+      "icon": "../assets/branding/icon.png",
+      "category": "AudioVideo;Audio;Player",
+      "target": "AppImage",
+      "artifactName": "KillaMusic-${version}-linux-x86_64.AppImage",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "KillaMusic",
+          "Comment": "Local music and independent radio"
+        }
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": false,
+      "deleteAppDataOnUninstall": false,
+      "license": "../LICENSE",
+      "artifactName": "KillaMusic-${version}-Setup-x64.exe"
+    },
+    "portable": {
+      "artifactName": "KillaMusic-${version}-Portable-x64.exe"
+    }
+  }
+}

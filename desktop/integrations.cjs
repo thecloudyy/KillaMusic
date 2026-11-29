@@ -1,0 +1,18 @@
+const path=require('node:path');const fs=require('node:fs/promises');const {createHash}=require('node:crypto');
+/** Opt-in scrobbling. Keys never enter the library backup or returned UI state. */
+function installIntegrations({app,net,safeStorage,handle}) {
+ const location=()=>path.join(app.getPath('userData'),'integrations.enc');let credentials=null;
+ async function read(){if(credentials)return credentials;try{if(!safeStorage.isEncryptionAvailable())return {};credentials=JSON.parse(safeStorage.decryptString(await fs.readFile(location())));return credentials;}catch(e){if(e.code==='ENOENT')return credentials={};throw new Error('Saved integration credentials could not be decrypted');}}
+ async function status(){const c=await read();return {listenbrainz:!!c.listenbrainz?.token,lastfm:!!c.lastfm?.sessionKey,secureStorage:safeStorage.isEncryptionAvailable()};}
+ handle('integration-status',status);
+ handle('integration-save',async value=>{if(!safeStorage.isEncryptionAvailable() || (process.platform==='linux'&&safeStorage.getSelectedStorageBackend()==='basic_text'))throw new Error('An OS credential store is required before saving integration keys');const c=await read();if(value.provider==='listenbrainz'){if(value.remove)delete c.listenbrainz;else{if(!/^[a-f0-9-]{36}$/i.test(value.token||''))throw new Error('Enter a valid ListenBrainz token');c.listenbrainz={token:value.token};}}else if(value.provider==='lastfm'){if(value.remove)delete c.lastfm;else{for(const key of ['apiKey','apiSecret','sessionKey'])if(!/^[a-f0-9]{32}$/i.test(value[key]||''))throw new Error('Last.fm requires a valid API key, API secret, and authorized session key');c.lastfm={apiKey:value.apiKey,apiSecret:value.apiSecret,sessionKey:value.sessionKey};}}else throw new Error('Unsupported integration');await fs.mkdir(path.dirname(location()),{recursive:true});await fs.writeFile(location(),safeStorage.encryptString(JSON.stringify(c)));credentials=c;return status();});
+ handle('scrobble',async ({track,startedAt,seconds})=>{
+  if(typeof track?.title!=='string'||typeof track?.author!=='string'||!Number.isFinite(startedAt)||!Number.isFinite(seconds))throw new Error('Invalid listen');
+  const threshold=Math.min(240,Math.max(30,(Number(track.duration)||60)/2));if(seconds<threshold)return {submitted:[]};
+  const c=await read(),submitted=[];
+  if(c.listenbrainz){const r=await net.fetch('https://api.listenbrainz.org/1/submit-listens',{method:'POST',headers:{Authorization:'Token '+c.listenbrainz.token,'Content-Type':'application/json'},body:JSON.stringify({listen_type:'single',payload:[{listened_at:Math.floor(startedAt/1000),track_metadata:{artist_name:track.author,track_name:track.title,additional_info:{media_player:'KillaMusic',submission_client:'KillaMusic',submission_client_version:'1.2.0',duration_ms:Math.round((Number(track.duration)||0)*1000)}}}]}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('ListenBrainz rejected the listen');submitted.push('ListenBrainz');}
+  if(c.lastfm){const cfg=c.lastfm,params={method:'track.scrobble',api_key:cfg.apiKey,sk:cfg.sessionKey,'artist[0]':track.author,'track[0]':track.title,'timestamp[0]':String(Math.floor(startedAt/1000))};const signature=Object.keys(params).sort().map(k=>k+params[k]).join('')+cfg.apiSecret;params.api_sig=createHash('md5').update(signature).digest('hex');params.format='json';const r=await net.fetch('https://ws.audioscrobbler.com/2.0/',{method:'POST',body:new URLSearchParams(params),signal:AbortSignal.timeout(15000)});const body=await r.json();if(!r.ok||body.error)throw new Error('Last.fm rejected the scrobble');submitted.push('Last.fm');}
+  return {submitted};
+ });
+}
+module.exports={installIntegrations};

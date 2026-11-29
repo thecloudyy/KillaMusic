@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=KillaMusic Local Release, OU=Development, O=KillaMusic
+Signer #1 certificate SHA-256 digest: be399040c24f54f7a5651a96df96670e414dd0c611029266fe5b4e820ba1195a
+Signer #1 certificate SHA-1 digest: e0379fdedf932313b807acf8ef3936c1aa7b2131
+Signer #1 certificate MD5 digest: dff7c32e0f14810081c27162d9aa2261
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: 12f8fdc359129086835574bae0d94e027e65b35896151cc215ee7f6d9efa0d26
+Signer #1 public key SHA-1 digest: 506515f51e58e0392476469208ae7aade8cff537
+Signer #1 public key MD5 digest: c7dbbc9178ee00d12e765567fc89d317

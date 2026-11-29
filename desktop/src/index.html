@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; media-src killa-media: killa-stream: https: http: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>KillaMusic</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="unslop.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#discover" aria-label="KillaMusic home"
+        ><img class="bird" alt="" width="37" height="36" /><span
+          >Killa<span class="brand-light">Music</span></span
+        ></a
+      >
+      <div class="nav-label">Music</div>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-divider"></div>
+      <div class="playlist-label">
+        <span class="nav-label">Playlists</span
+        ><button
+          id="new-playlist"
+          class="icon-button"
+          aria-label="Create playlist"
+        >
+          +
+        </button>
+      </div>
+      <div id="sidebar-playlists"></div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> KillaMusic<span
+          >Local library. No account needed.</span
+        >
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div id="breadcrumb">YOUR DAILY SOUNDTRACK</div>
+        <div class="top-actions">
+          <button id="import-top" class="secondary small">
+            Add music <span>+</span></button
+          ><button class="avatar" id="settings-top" aria-label="Open settings">
+            K
+          </button>
+        </div>
+      </header>
+      <main id="content" tabindex="-1"></main>
+    </div>
+    <aside
+      id="queue-panel"
+      class="queue-panel"
+      hidden
+      aria-label="Play queue"
+    ></aside>
+    <footer class="player" aria-label="Music player">
+      <div class="now-track">
+        <button id="art-button" class="now-art" aria-label="Open now playing">
+          <img id="now-artwork" alt="" />
+        </button>
+        <div class="now-copy">
+          <strong id="now-title">A little space for your sound</strong
+          ><span id="now-author">Add music or discover a live station</span>
+        </div>
+        <button
+          id="like-current"
+          class="icon-button"
+          aria-label="Like current track"
+          disabled
+        ></button>
+      </div>
+      <div class="transport">
+        <div class="transport-buttons">
+          <button
+            id="shuffle"
+            class="icon-button"
+            aria-label="Shuffle"
+            aria-pressed="false"
+          ></button
+          ><button
+            id="previous"
+            class="icon-button"
+            aria-label="Previous track"
+          ></button
+          ><button
+            id="play"
+            class="play-button"
+            aria-label="Play"
+            disabled
+          ></button
+          ><button
+            id="next"
+            class="icon-button"
+            aria-label="Next track"
+          ></button
+          ><button
+            id="repeat"
+            class="icon-button"
+            aria-label="Repeat: off"
+          ></button>
+        </div>
+        <div class="timeline">
+          <span id="elapsed">0:00</span
+          ><input
+            id="seek"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            aria-label="Seek"
+            disabled
+          /><span id="duration">0:00</span>
+        </div>
+      </div>
+      <div class="player-tools">
+        <button
+          id="queue-toggle"
+          class="icon-button"
+          aria-label="Open queue"
+          aria-expanded="false"
+        ></button
+        ><button id="mute" class="icon-button" aria-label="Mute"></button
+        ><input
+          id="volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          aria-label="Volume"
+        /><span id="volume-label">80%</span>
+      </div>
+    </footer>
+    <nav id="mobile-nav" aria-label="Mobile navigation"></nav>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="modal">
+      <form id="modal-form">
+        <div id="modal-body"></div>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" id="modal-cancel">
+            Cancel</button
+          ><button class="primary" type="submit" id="modal-submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <audio id="audio" preload="metadata"></audio>
+    <script src="model.js"></script>
+    <script src="features.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
